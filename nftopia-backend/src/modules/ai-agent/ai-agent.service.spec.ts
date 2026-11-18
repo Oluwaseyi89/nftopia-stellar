@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 
 // Anthropic() reads ANTHROPIC_API_KEY at construction time. Without one it
@@ -15,7 +16,8 @@ import { AiAgentService } from './ai-agent.service';
 import { PromptInjectionService } from './prompt-injection.service';
 import { registerToolSet, unregisterToolSet } from './tools/tool-set.registry';
 import { MARKETPLACE_TOOL_NAMES } from './tools/marketplace.tools';
-import type { RunnableToolLike } from './tools/tool-set.types';
+import { TRADING_TOOL_NAMES } from './tools/trading.tools';
+import type { RunnableToolLike, ToolSetName } from './tools/tool-set.types';
 import type { NftService } from '../nft/nft.service';
 import type { ListingService } from '../listing/listing.service';
 import type { CollectionService } from '../collection/collection.service';
@@ -25,6 +27,8 @@ import type { AiUsageService } from './ai-usage.service';
 import type { ChatSessionService } from './chat-session.service';
 import type { Repository } from 'typeorm';
 import type { AiToolCallLog } from './entities/ai-tool-call-log.entity';
+import type { AiAgentHealthService } from './ai-agent-health.service';
+import type { AiChatStreamRegistryService } from './ai-chat-stream-registry.service';
 
 describe('AiAgentService', () => {
   let service: AiAgentService;
@@ -39,6 +43,10 @@ describe('AiAgentService', () => {
     appendExchange: jest.fn(),
   };
 
+  const aiAgentHealthService = {
+    checkAnthropic: jest.fn(),
+  };
+
   const defaultLoadedSession = { session: { id: 'session-1' }, history: [] };
 
   beforeEach(() => {
@@ -49,6 +57,7 @@ describe('AiAgentService', () => {
       defaultLoadedSession,
     );
     chatSessionService.appendExchange.mockResolvedValue(undefined);
+    aiAgentHealthService.checkAnthropic.mockResolvedValue('up');
 
     service = new AiAgentService(
       {} as NftService,
@@ -63,6 +72,8 @@ describe('AiAgentService', () => {
         createQueryBuilder: jest.fn(),
       } as unknown as Repository<AiToolCallLog>,
       new PromptInjectionService(),
+      aiAgentHealthService as unknown as AiAgentHealthService,
+      {} as unknown as AiChatStreamRegistryService, // unused by chat()/draftListing() — see ai-agent.service.stream.spec.ts for chatStream()
     );
   });
 
@@ -112,6 +123,53 @@ describe('AiAgentService', () => {
       );
 
       expect(aiUsageService.assertWithinCap).toHaveBeenCalledWith('user-1');
+      expect(toolRunner).toHaveBeenCalled();
+      expect(result.reply).toBe('Here are the top listings.');
+    });
+  });
+
+  describe('model fallback when Anthropic is degraded (#643)', () => {
+    it.each(['down', 'unconfigured'] as const)(
+      'rejects with a distinct AI_ASSISTANT_UNAVAILABLE error when health is %s, without calling the cap check or the Anthropic API',
+      async (status) => {
+        aiAgentHealthService.checkAnthropic.mockResolvedValue(status);
+        const toolRunner = mockToolRunner(makeFinalMessage());
+
+        let caught: unknown;
+        try {
+          await service.chat(
+            'user-1',
+            'marketplace-assistant',
+            'What NFTs are trending?',
+          );
+        } catch (error) {
+          caught = error;
+        }
+
+        expect(caught).toBeInstanceOf(ServiceUnavailableException);
+        const response = (caught as ServiceUnavailableException).getResponse();
+        expect(response).toMatchObject({
+          statusCode: 503,
+          code: 'AI_ASSISTANT_UNAVAILABLE',
+          anthropicStatus: status,
+        });
+
+        expect(aiUsageService.assertWithinCap).not.toHaveBeenCalled();
+        expect(chatSessionService.loadOrCreateSession).not.toHaveBeenCalled();
+        expect(toolRunner).not.toHaveBeenCalled();
+      },
+    );
+
+    it('proceeds to call the Anthropic API when health is up', async () => {
+      aiAgentHealthService.checkAnthropic.mockResolvedValue('up');
+      const toolRunner = mockToolRunner(makeFinalMessage());
+
+      const result = await service.chat(
+        'user-1',
+        'marketplace-assistant',
+        'What NFTs are trending?',
+      );
+
       expect(toolRunner).toHaveBeenCalled();
       expect(result.reply).toBe('Here are the top listings.');
     });
@@ -331,19 +389,17 @@ describe('AiAgentService', () => {
   });
 
   describe('tool set scoping (#492)', () => {
-    // 'trading' has no real registration (unlike 'creator-copilot', which is
-    // registered for real since #528) — safe to hijack as a throwaway
-    // sandbox name here without deleting the real registration out from
-    // under the draftListing tests below.
+    // Uses a sandbox tool set name so real registrations ('trading', etc.) are preserved (#641).
+    const sandboxToolSet = 'sandbox-toolset' as ToolSetName;
     afterEach(() => {
-      unregisterToolSet('trading');
+      unregisterToolSet(sandboxToolSet);
     });
 
     it('never passes tools from another registered tool set to the Anthropic API', async () => {
       registerToolSet(
-        'trading',
-        () => [{ name: 'propose_trade' } as unknown as RunnableToolLike],
-        ['propose_trade'],
+        sandboxToolSet,
+        () => [{ name: 'custom_sandbox_tool' } as unknown as RunnableToolLike],
+        ['custom_sandbox_tool'],
       );
       const toolRunner = mockToolRunner(makeFinalMessage());
 
@@ -354,16 +410,29 @@ describe('AiAgentService', () => {
       ];
       const requestedToolNames = requestArgs.tools.map((tool) => tool.name);
 
-      expect(requestedToolNames).not.toContain('propose_trade');
+      expect(requestedToolNames).not.toContain('custom_sandbox_tool');
       expect(requestedToolNames.sort()).toEqual(
         [...MARKETPLACE_TOOL_NAMES].sort(),
       );
     });
 
     it('rejects a request for a tool set with no registered builder', async () => {
-      await expect(service.chat('user-1', 'trading', 'hi')).rejects.toThrow(
-        /not registered/,
-      );
+      await expect(
+        service.chat('user-1', sandboxToolSet, 'hi'),
+      ).rejects.toThrow(/not registered/);
+    });
+
+    it('resolves the trading tool set successfully when requested (#641)', async () => {
+      const toolRunner = mockToolRunner(makeFinalMessage());
+
+      await service.chat('user-1', 'trading', 'hi');
+
+      const [requestArgs] = toolRunner.mock.calls[0] as [
+        { tools: RunnableToolLike[] },
+      ];
+      const requestedToolNames = requestArgs.tools.map((tool) => tool.name);
+
+      expect(requestedToolNames.sort()).toEqual([...TRADING_TOOL_NAMES].sort());
     });
   });
 
@@ -541,6 +610,8 @@ describe('AiAgentService', () => {
           createQueryBuilder: jest.fn(),
         } as unknown as Repository<AiToolCallLog>,
         new PromptInjectionService(),
+        aiAgentHealthService as unknown as AiAgentHealthService,
+        {} as unknown as AiChatStreamRegistryService, // unused by draftListing()
       );
     });
 

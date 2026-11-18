@@ -52,13 +52,39 @@ is no default, so a new endpoint-specific method cannot forget to pick one.
 | `marketplace-assistant` | `POST /ai/chat`, `POST /ai/chat/stream`  | Any authenticated user | Read-only    | Implemented (`marketplace.tools.ts`) |
 | `creator-copilot`       | `POST /ai/copilot/draft-listing`         | NFT creator/owner (ownership verified before the model is ever called) | Write-capable (drafts, but never publishes, a listing for the caller's own NFT) | Implemented (`creator-copilot.tools.ts`, #528) |
 | `moderation`            | Not chat-driven — the `ListingCreatedListener` enqueues a job on the `ai-moderation` Bull queue, consumed by `AiModerationProcessor`. Findings surface via `GET /admin/ai/flags` / `PATCH /admin/ai/flags/:id`. | System (queue worker) only | Write-capable (`flag_content` persists to `content_flags`) | Implemented (`moderation.tools.ts` + `ai-moderation.processor.ts`, #527) |
-| `trading`               | *Planned:* trading-proposal endpoints    | Any authenticated user, scoped to their own orders | Write-capable (proposes trades) | Not yet implemented |
+| `trading`               | Trade proposal endpoints & chat trading interactions | Any authenticated user, strictly scoped to their own orders/offers | Write-capable (proposes, accepts, and cancels trade proposals) | Implemented (`trading.tools.ts`, #641) |
 
-`marketplace-assistant`, `moderation`, and `creator-copilot` are the tool
-sets with a registered builder today; requesting `trading` from
-`resolveToolSet` throws until its tools file registers one. When one of
-the planned sets is implemented, add its entry to this table in the same
-PR.
+`marketplace-assistant`, `moderation`, `creator-copilot`, and `trading` are
+all registered tool sets with implemented builders today. Calling
+`resolveToolSet` for any of these tool set names resolves successfully and
+enforces that only tools declared in their respective allowlists are returned.
+
+### `trading` (#641)
+
+The `trading` tool set provides write-capable operations for proposing,
+accepting, and cancelling trade proposals (`propose_trade`, `accept_trade`,
+`cancel_trade`), backed by strict caller and order scoping guards:
+
+- **Strict caller scoping**: The authenticated caller identity (`deps.userId`)
+  is closed over at build time from the JWT or session context. If the model
+  attempts to supply or echo a different `proposerId`, `acceptorId`, or
+  `cancellerId`, the scoping guard rejects the tool call immediately before any
+  business logic runs.
+- **Own orders/offers boundary**: `accept_trade` and `cancel_trade` verify
+  that the action targets the caller's own orders or offers. When `OrderService`
+  is available, ownership is checked via `findOneForUser(userId, id)` so users
+  can never inspect, accept, or cancel another user's trades. Additionally,
+  `allowedOrderIds` can be closed over at build time to restrict the session's
+  actions to a specific subset of orders/offers.
+- **Write-capable actions**:
+  - `propose_trade`: Creates a structured trade proposal between an offered
+    NFT and requested NFT with an optional sweetener amount/currency (XLM/USDC).
+  - `accept_trade`: Accepts an incoming trade proposal, transitioning it to
+    completed status.
+  - `cancel_trade`: Cancels a pending trade proposal with an optional reason.
+- **Audit logging and observability**: All invocations (arguments, outcome
+  summary, execution time, and errors) are monitored and logged via
+  `toolLogger`.
 
 ### `creator-copilot` (#528)
 
@@ -135,6 +161,43 @@ model actually calls `flag_content`.
    `'marketplace-assistant'` for a different endpoint's capability.
 5. Add or extend the tests in `tool-set.registry.spec.ts` covering the new
    set's ownership boundary.
+
+---
+
+## Rate limiting (#645)
+
+Two independently-configured, independently-tracked rate limits apply to
+the chat-shaped/tool-set endpoints, both enforced server-side via Redis
+(`rate-limiter-flexible`), keyed by the authenticated user id (falling back
+to IP only if a user id is unexpectedly missing):
+
+| Guard | Routes | Keying | Why separate |
+| --- | --- | --- | --- |
+| `AiChatRateLimitGuard` | `POST /ai/chat`, `POST /ai/chat/stream` | Per user **and** per AI tool set — see below | One request can trigger several Anthropic calls inside the tool-calling loop, so this is tuned independently of the generic per-IP `RedisRateGuard`. |
+| `CopilotRateLimitGuard` | `POST /ai/copilot/draft-listing` | Per user, its own bucket | Pre-existing, separate from the above (#528) — drafting a listing is a single forced-tool-choice call, not an open-ended loop, so it's tracked in its own bucket entirely rather than as another `AiChatRateLimitGuard` tool set. |
+
+### Per-tool-set buckets on `AiChatRateLimitGuard`
+
+`AiChatRateLimitGuard` keys its Redis bucket by **both** the user and the AI
+tool set the route targets, read from the route's `@ToolSet(...)` decorator
+(`common/decorators/tool-set.decorator.ts`) — defaulting to
+`marketplace-assistant` for a route carrying no decorator, which both chat
+routes are tagged with explicitly. Each tool set has its own
+`RateLimiterRedis` instance (own Redis key prefix, own configured points),
+so **exhausting one tool set's budget never blocks a different tool set for
+the same user** — the mechanism that made `CopilotRateLimitGuard` a
+separate class in the first place, generalized so a future tool set reachable
+through `/ai/chat`/`/ai/chat/stream` (e.g. `trading`) gets the same
+independent-bucket guarantee without a new guard class.
+
+| Tool set | Points (default) | TTL (default) | Config |
+| --- | --- | --- | --- |
+| `marketplace-assistant` | 20 | 600s | `AI_CHAT_RATE_LIMIT_POINTS` / `AI_CHAT_RATE_LIMIT_TTL` |
+| `creator-copilot` | 5 (stricter — write-capable) | 600s (shared `AI_CHAT_RATE_LIMIT_TTL`) | `AI_CHAT_RATE_LIMIT_POINTS_CREATOR_COPILOT` |
+
+A tool set with no entry in `AiChatRateLimitGuard`'s limiter map falls back
+to the `marketplace-assistant` limiter/budget — see
+`DEFAULT_RATE_LIMITED_TOOL_SET` in `ai-chat-rate-limit.guard.ts`.
 
 ---
 
