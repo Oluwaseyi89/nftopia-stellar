@@ -12,13 +12,11 @@ arbitration in `dispute_resolution.rs`) are intentionally excluded here.
 
 Each entry: `- [ ] **Title** — description. _(kind: ...)_`
 
-Total entries: 130 (20 entries used to create GitHub issues #551-#558, #595, and #677-#688 have been removed to avoid duplication — one of the #677-#688 batch, the `nft_contract::burn()` pause-enforcement fix, was a bonus finding during verification and was never a literal line in this file, so only 11 lines were removed for that batch of 12)
+Total entries: 124 (20 entries used to create GitHub issues #551-#558, #595, and #677-#688 have been removed to avoid duplication — one of the #677-#688 batch, the `nft_contract::burn()` pause-enforcement fix, was a bonus finding during verification and was never a literal line in this file, so only 11 lines were removed for that batch of 12; 6 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed)
 
 ## nft_contract — Correctness & Hardening (15)
 
-- [ ] **Audit `mint` for royalty-override abuse by non-admin callers** — `token.rs`'s `mint` accepts a `royalty_override` from the caller; confirm only an authorized minter can set a royalty that diverges from `DefaultRoyalty`, not an arbitrary value benefiting themselves. _(kind: Rust, Soroban, bug)_
 - [ ] **Document and test the metadata-freeze transition in `metadata.rs`** — verify `MetadataFrozen` can only move false→true, never back, and add a test asserting a post-freeze update is rejected. _(kind: Rust, Soroban, test)_
-- [ ] **Add negative tests for `access_control.rs` role checks** — `require_minter`/`require_burner`/`require_metadata_updater` need tests asserting a caller without the role is rejected, not just the happy path. _(kind: Rust, Soroban, test)_
 - [ ] **Verify `transfer.rs` clears per-token approvals on transfer** — confirm an approval granted to a previous operator cannot be used after ownership changes. _(kind: Rust, Soroban, bug)_
 - [ ] **Add supply-cap boundary tests for `validate_supply_cap`** — cover `max_supply == 0` (unlimited vs. disabled?) and minting exactly at the cap in `storage.rs`. _(kind: Rust, Soroban, test)_
 - [ ] **Add contract-level pause/unpause to `nft_contract`** — confirm whether `IsPaused` (set at `initialize`) is actually checked by `mint`/`transfer`/`burn`; if not enforced everywhere, wire it in consistently. _(kind: Rust, Soroban, bug)_
@@ -35,7 +33,6 @@ Total entries: 130 (20 entries used to create GitHub issues #551-#558, #595, and
 - [ ] **Add richer factory events for indexer consumption** — confirm `events.rs` emits creator, collection ID, and tx metadata sufficient for the backend indexer to avoid extra RPC round-trips. _(kind: Rust, Soroban, enhancement)_
 - [ ] **Add test for unauthorized `create` call** — `test.rs` should assert a non-permitted caller cannot deploy a collection if the factory restricts who may call `create`. _(kind: Rust, Soroban, test)_
 - [ ] **Add test for invalid collection config rejection** — assert `factory.rs` rejects a zero/invalid `max_supply` or malformed config before deployment. _(kind: Rust, Soroban, test)_
-- [ ] **Confirm factory-deployed collections initialize with the correct admin** — verify `collection.rs` wiring passes the actual creator (not the factory contract itself) as the new collection's admin. _(kind: Rust, Soroban, bug)_
 - [ ] **Add `get_collection_count` pagination for `list`-style queries** — `verify_contract.sh` calls `get_collection_count`; confirm there's a companion paginated listing function, not just a count. _(kind: Rust, Soroban, enhancement)_
 - [ ] **Reduce `.unwrap()` usage in `collection_factory` non-test code** — same audit as `nft_contract`, applied to `factory.rs`/`storage.rs`. _(kind: Rust, Soroban, bug)_
 - [ ] **Add factory pause/admin-control tests** — confirm and test that an admin can pause new collection creation platform-wide. _(kind: Rust, Soroban, test)_
@@ -84,7 +81,6 @@ Total entries: 130 (20 entries used to create GitHub issues #551-#558, #595, and
 - [ ] **Audit `enforce_royalty_payment` for bypass via direct settlement paths** — confirm every sale/trade path (fixed-price, auction, bundle, atomic swap) routes through royalty enforcement, not just the primary listing flow. _(kind: Rust, Soroban, bug)_
 - [ ] **Add VIP fee exemption abuse test** — `fee_manager.rs`'s `add_vip_exemption`/`remove_vip_exemption` need a test confirming only an admin can grant exemptions, not any caller. _(kind: Rust, Soroban, test)_
 - [ ] **Add tiered/time-based fee boundary tests** — `calculate_tiered_fee` and `calculate_time_based_fee` need tests at tier boundaries and time-window edges. _(kind: Rust, Soroban, test)_
-- [ ] **Audit `withdraw_platform_fees` for double-withdrawal risk** — confirm accumulated fees are zeroed/decremented atomically with the withdrawal so repeated calls can't drain more than what's owed. _(kind: Rust, Soroban, bug)_
 - [ ] **Add `get_fee_statistics` accuracy test across mixed asset types** — confirm aggregate fee stats correctly sum across different asset denominations rather than naively adding raw amounts. _(kind: Rust, Soroban, test)_
 - [ ] **Add royalty-vs-fee ordering test for underpriced sales** — confirm behavior when a sale price is too low to cover both platform fee and royalty in full (rejected vs. proportionally reduced). _(kind: Rust, Soroban, bug)_
 - [ ] **Reduce `.unwrap()` usage in `royalty_distributor.rs` and `fee_manager.rs`** — same non-test `.unwrap()` audit. _(kind: Rust, Soroban, bug)_
@@ -111,12 +107,10 @@ Total entries: 130 (20 entries used to create GitHub issues #551-#558, #595, and
 
 ## transaction_contract (15)
 
-- [ ] **Audit `signature_manager.rs` for signature replay protection** — confirm signed payloads include a nonce/sequence number preventing the same signature from being reused. _(kind: Rust, Soroban, bug)_
 - [ ] **Add `recovery_system.rs` failure-injection tests** — simulate a mid-execution failure and assert the recovery path restores a consistent state. _(kind: Rust, Soroban, test)_
 - [ ] **Audit `dependency_resolver.rs` for circular dependency detection** — confirm a malformed operation graph with a cycle is rejected rather than causing infinite resolution. _(kind: Rust, Soroban, bug)_
 - [ ] **Add `operation_manager.rs` batch-execution partial-failure test** — confirm behavior when one operation in a batch fails: full rollback vs. partial commit, and that it's the intended one. _(kind: Rust, Soroban, test)_
 - [ ] **Audit `execution_engine.rs` for gas/resource exhaustion handling** — confirm a large batch that would exceed Soroban's resource limits fails gracefully with a clear error rather than an opaque abort. _(kind: Rust, Soroban, bug)_
-- [ ] **Add `state_machine.rs` invalid-transition test matrix** — enumerate all defined states and assert every disallowed transition is rejected, not just the allowed ones. _(kind: Rust, Soroban, test)_
 - [ ] **Reduce `.unwrap()` usage across `transaction_contract`** — same non-test `.unwrap()` audit applied to this package. _(kind: Rust, Soroban, bug)_
 - [ ] **Audit `security/permission_checker.rs` against `security/validation_engine.rs` for consistent auth enforcement** — confirm both modules agree on who's authorized for a given operation type, with no gap between the two checks. _(kind: Rust, Soroban, bug)_
 - [ ] **Add `security/atomic_execution.rs` all-or-nothing test for multi-step operations** — assert a multi-step operation leaves no partial on-chain effect if any step fails. _(kind: Rust, Soroban, test)_

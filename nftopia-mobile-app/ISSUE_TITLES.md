@@ -1,6 +1,6 @@
 # nftopia-mobile-app — Issue Backlog (source file)
 
-123 minimal issue entries (of an original 150) generated from a direct audit of the current `nftopia-mobile-app/` codebase (2026-09-21). Each entry is a candidate for expansion into a full GitHub issue following the repo's established template (Summary / Discord link / Problem Statement with real file references / Required Changes / Acceptance Criteria / Directory). 8 entries were used to create GitHub issues #543-#550 and removed; a few additional entries in the original "Auth & Session Backend Integration" section cited specific `authStore.ts` line numbers/TODO comments that did not actually exist in the file (verified false on a follow-up read — that file has no TODO comments at all) and were corrected/removed rather than carried into a public issue. 11 further entries were used to create GitHub issues #665-#676 (of that batch's 12 issues, one — the missing `CollectionDetail` route — was a bonus finding during verification, never a literal line here).
+116 minimal issue entries (of an original 150) generated from a direct audit of the current `nftopia-mobile-app/` codebase (2026-09-21). Each entry is a candidate for expansion into a full GitHub issue following the repo's established template (Summary / Discord link / Problem Statement with real file references / Required Changes / Acceptance Criteria / Directory). 8 entries were used to create GitHub issues #543-#550 and removed; a few additional entries in the original "Auth & Session Backend Integration" section cited specific `authStore.ts` line numbers/TODO comments that did not actually exist in the file (verified false on a follow-up read — that file has no TODO comments at all) and were corrected/removed rather than carried into a public issue. 11 further entries were used to create GitHub issues #665-#676 (of that batch's 12 issues, one — the missing `CollectionDetail` route — was a bonus finding during verification, never a literal line here). 7 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed.
 
 Do **not** duplicate the 10 still-open mobile-app issues: #399 (secure token storage + biometric), #455 (Receive/QR), #456 (QR scanner), #466 (native share), #467 (haptics), #468 (form input library), #469 (bottom sheet), #470 (currency conversion), #471 (fee estimation), #472 (empty/error states) — those remain the active backlog and are excluded from this file. The other 58 mobile-app issues are closed/implemented; entries below build on top of that work rather than repeating it.
 
@@ -8,11 +8,7 @@ When a title from this file is used to create a real GitHub issue, remove its li
 
 ## AI Assistant Chat UI
 
-- [ ] **Add AI chat message list with markdown/tool-result rendering** — assistant replies from `marketplace.tools.ts` may include structured NFT/listing data with no dedicated rendering component. _(kind: mobile-app, React-Native)_
-- [ ] **Add AI chat rate-limit and error UI** — backend's `AiChatRateLimitGuard` can 429; no mobile handling surfaces a friendly retry-after message. _(kind: mobile-app, bug, enhancement)_
-- [ ] **Add AI chat health indicator using `GET /ai/health`** — no UI reflects `AiAgentHealthService` down/unconfigured states before a user starts typing. _(kind: mobile-app, Typescript)_
 - [ ] **Add accessibility support to the AI chat screen** — plan VoiceOver/TalkBack support (live region for streaming replies) from the start, matching the app's existing a11y work. _(kind: mobile-app, enhancement)_
-- [ ] **Add analytics events for AI chat engagement** — wire `useAnalytics.ts` events for chat opened, message sent, and tool-result shown once the chat UI exists. _(kind: mobile-app, telemetry)_
 
 ## Navigation Wiring & Dead Screens
 
@@ -43,10 +39,8 @@ When a title from this file is used to create a real GitHub issue, remove its li
 - [ ] **Wire `AuctionsScreen.tsx` to real backend auction listing data** — confirm it calls the backend's `GET /auctions`/`GET /auctions/active` (via GraphQL or REST) rather than placeholder data, once the screen is registered in navigation. _(kind: mobile-app, bug)_
 - [ ] **Implement live bid updates on `AuctionDetailScreen.tsx`** — confirm the screen polls or subscribes for new bids rather than showing a static snapshot, given backend `POST /auctions/:id/bids` can be called by any bidder in real time. _(kind: mobile-app, enhancement)_
 - [ ] **Add countdown timer accuracy test for auction end times on `AuctionDetailScreen.tsx`** — verify timezone/clock-drift handling against the backend's auction end timestamp. _(kind: mobile-app, test)_
-- [ ] **Add bid confirmation flow to `AuctionDetailScreen.tsx`** — confirm a `ConfirmationDialog.tsx`-based review step exists before submitting a bid, showing amount and fee. _(kind: mobile-app, enhancement)_
 - [ ] **Add outbid push notification handling** — confirm `usePushNotifications.ts`/`NotificationsScreen.tsx` surface an "you've been outbid" event tied to `stores/auctionStore.ts`. _(kind: mobile-app, enhancement)_
 - [ ] **Add auction creation form validation to `CreateAuctionScreen.tsx`** — confirm starting price, reserve price, and duration fields are validated client-side before hitting `POST /auctions`. _(kind: mobile-app, bug)_
-- [ ] **Add auction settlement status UI** — confirm a finished auction on `AuctionDetailScreen.tsx` reflects backend `POST /auctions/:id/settle` outcome (won/lost/settled) rather than just ending silently. _(kind: mobile-app, enhancement)_
 - [ ] **Add empty state for `AuctionsScreen.tsx` with zero active auctions** — align with the shared empty-state component work tracked in open issue #472. _(kind: mobile-app, enhancement)_
 - [ ] **Add auction list filtering (ending soon, newly listed, price range)** — `AuctionsScreen.tsx` has no filter controls comparable to `FilterSheet.tsx` on the marketplace. _(kind: mobile-app, enhancement)_
 
@@ -94,7 +88,6 @@ When a title from this file is used to create a real GitHub issue, remove its li
 - [ ] **Add multi-wallet selector to `SendScreen.tsx`** — confirm the send flow lets a user pick which wallet/account to send from when `stores/walletStore.ts` holds more than one. _(kind: mobile-app, enhancement)_
 - [ ] **Add trustline creation flow for non-XLM assets on `SendScreen.tsx`** — confirm sending an asset the recipient hasn't trusted yet is detected and explained, not just a failed transaction. _(kind: mobile-app, enhancement)_
 - [ ] **Add spending confirmation via biometric/PIN before submitting from `SendScreen.tsx`** — confirm high-value transfers require a second auth factor, building on `BiometricConfirmationDialog.tsx`. _(kind: mobile-app, enhancement)_
-- [ ] **Add unit tests for `RecipientPicker.tsx`** — no test covers the address-book-backed recipient selection component. _(kind: mobile-app, test)_
 - [ ] **Add duplicate-address validation between `AddressBookScreen.tsx` entries** — confirm the store-level validation (tracked for `addressBookStore.ts`) is enforced in the actual add/edit UI. _(kind: mobile-app, bug)_
 - [ ] **Add transaction detail drill-down from `TransactionHistoryScreen.tsx`** — confirm tapping a row opens a detail view with hash, memo, and a block-explorer link, using `src/utils/explorerUrl.ts`-equivalent logic (mirrors `nftopia-admin/src/utils/explorerUrl.ts`). _(kind: mobile-app, enhancement)_
 - [ ] **Add pagination/infinite-scroll to `TransactionHistoryScreen.tsx`** — confirm long histories load incrementally rather than all at once. _(kind: mobile-app, bug)_

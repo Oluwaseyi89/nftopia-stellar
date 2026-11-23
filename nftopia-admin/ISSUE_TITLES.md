@@ -2,7 +2,7 @@
 
 Minimal issue titles + one-line descriptions, grouped by concern, generated from a codebase study on 2026-09-21. `nftopia-admin` is an essentially unbuilt Vite + React 19 + TypeScript + Tailwind v4 + i18next scaffold (a static placeholder `App.tsx`, no router, no auth, no data fetching, no real screens) — this backlog sequences foundational work first, then maps feature screens onto the substantial admin-relevant API surface already implemented in `nftopia-backend` (`src/admin/admin.controller.ts`, `src/admin/admin-ai-flags.controller.ts`, `src/modules/collection/collection.controller.ts` admin verification routes, `src/modules/transaction/transaction-retry.controller.ts`, and more). There is currently no dedicated "admin" GitHub label on the repo — recommend creating one before turning these into issues. Source list for expanding into full GitHub issues (see repo issue template pattern: Summary / Discord link / Problem Statement / Required Changes / Acceptance Criteria / Directory). Suggested label(s) in parentheses — never apply "Stellar Wave", "GrantFox", "GrantFox OSS", "Maybe Rewarded", "Official Campaign", "Official Campaign | FWC26", "Third Campaign", "duplicate", "invalid", "question", "wontfix", "good first issue", or "help wanted" to anything sourced from this file.
 
-Total entries: 126 (24 entries used to create GitHub issues #559-#566, #600, #604, #606, and #689-#700 have been removed to avoid duplication)
+Total entries: 119 (24 entries used to create GitHub issues #559-#566, #600, #604, #606, and #689-#700 have been removed to avoid duplication; 7 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed)
 
 ## Foundation — Routing, Auth, Layout, Data Fetching (15)
 - [ ] **Add an admin-role guard distinguishing admin from regular authenticated users** — Backend auth issues a JWT with no confirmed admin-role claim consumed by any client yet; define and enforce it here. (Typescript, enhancement)
@@ -15,7 +15,6 @@ Total entries: 126 (24 entries used to create GitHub issues #559-#566, #600, #60
 
 ## User Management (8)
 - [ ] **Add ban history/audit trail display per user** — No UI surfaces past moderation actions taken against a user. (Typescript)
-- [ ] **Add bulk user actions (multi-select ban)** — No batch operation exists for acting on multiple flagged accounts at once. (Typescript)
 - [ ] **Add user role/permission display and edit (if backend supports roles)** — Confirm whether `users.service.ts` models admin/moderator roles, and surface/edit them here if so. (Typescript, Integration)
 
 ## Collection Verification (8)
@@ -31,21 +30,17 @@ Total entries: 126 (24 entries used to create GitHub issues #559-#566, #600, #60
 - [ ] **Add resolve-with-reason form using `resolve-content-flag.dto.ts` shape** — Confirm the resolution payload shape and build a form matching it exactly. (Typescript, Integration)
 - [ ] **Add flagged-content preview (NFT image/listing text) inline in the queue** — Reviewers shouldn't need to open a separate tab to see what was flagged. (Typescript)
 - [ ] **Add bulk-resolve for low-confidence/false-positive flags** — High flag volume will need batch dismissal for reviewer efficiency. (Typescript)
-- [ ] **Add moderation queue depth alert banner in the admin header** — Surface when the AI moderation backlog is growing, once backend metrics exist. (Typescript)
 
 ## Transaction & Settlement Ops (10)
 - [ ] **Wire bulk retry action to `POST dlq/bulk-retry`** — No consumer exists yet; needs a confirmation dialog given blast radius. (Typescript, Integration)
 - [ ] **Wire delete action to `DELETE :retryId`** — No consumer exists yet for removing a DLQ entry. (Typescript, Integration)
 - [ ] **Wire cleanup action to `DELETE cleanup/:days`** — No consumer exists yet for bulk-purging old resolved entries; needs strong confirmation. (Typescript, Integration)
-- [ ] **Add transaction detail lookup by `:transactionId`** — `GET transaction/:transactionId` has no consumer for support/debugging lookups. (Typescript, Integration)
 - [ ] **Add DLQ trend chart (failures over time)** — No visualization of whether settlement failures are increasing or stable. (Typescript)
-- [ ] **Add per-failure-reason breakdown on the DLQ dashboard** — Operators need to see common failure causes, not just a flat list. (Typescript)
 - [ ] **Add role-gated access so only ops/admin roles reach this screen** — Financial-operations tooling needs stricter access than general moderation screens. (Typescript, Integration)
 
 ## Platform Analytics & Dashboards (7)
 - [ ] **Add collection analytics view consuming `collection-analytics.controller.ts`** — `:id/stats` has no admin-facing consumer for cross-collection comparison. (Typescript, Integration)
 - [ ] **Add time-range selector for all analytics views** — No date-range filtering exists for any metric. (Typescript)
-- [ ] **Add AI usage/cost dashboard consuming backend `ai-usage` data** — Admins need visibility into platform-wide Anthropic spend, not just per-user via `GET /ai/usage`. (Typescript, Integration)
 - [ ] **Add export-to-CSV for any analytics table** — No way to get platform metrics out of the admin app for reporting. (Typescript)
 - [ ] **Add real-time indexer lag indicator on the dashboard** — Once backend exposes indexer lag metrics, surface them here for operator awareness. (Typescript, Integration)
 
@@ -56,8 +51,6 @@ Total entries: 126 (24 entries used to create GitHub issues #559-#566, #600, #60
 - [ ] **Add notification delivery health view (sent/failed via `notifications.gateway.ts`)** — No admin visibility into notification pipeline reliability. (Typescript, Integration)
 
 ## Access Control & Audit Log (5)
-- [ ] **Build a platform-wide audit log viewer** — No single screen aggregates ban/unban, verify/reject, flag-resolve, and DLQ actions taken by admins. (Typescript, Integration)
-- [ ] **Add audit log filtering by admin user, action type, and date range** — Needed to make the audit log actually useful at scale. (Typescript)
 - [ ] **Add multi-admin role management screen (super-admin only)** — No UI to grant/revoke admin/moderator roles to other accounts. (Typescript, Integration)
 - [ ] **Add 2FA enforcement for admin accounts** — Given the destructive actions available (ban, bulk retry), admin accounts should require `two-factor.service.ts` verification. (Typescript, Integration)
 - [ ] **Add IP allowlist or session-device tracking for admin logins** — No extra hardening exists for the highest-privilege accounts on the platform. (Typescript)

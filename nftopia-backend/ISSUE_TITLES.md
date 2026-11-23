@@ -2,22 +2,16 @@
 
 Minimal issue titles + one-line descriptions, grouped by concern, generated from a codebase study on 2026-09-21. Source list for expanding into full GitHub issues (see repo issue template pattern: Summary / Discord link / Problem Statement / Required Changes / Acceptance Criteria / Directory). Suggested label(s) in parentheses — never apply "Stellar Wave", "GrantFox", "GrantFox OSS", "Maybe Rewarded", "Official Campaign", "Official Campaign | FWC26", "Third Campaign", "duplicate", "invalid", "question", "wontfix", "good first issue", or "help wanted" to anything sourced from this file.
 
-Total entries: 126 (24 entries used to create GitHub issues #527-#534, #569-#573, and #641-#652 have been removed to avoid duplication)
+Total entries: 114 (24 entries used to create GitHub issues #527-#534, #569-#573, and #641-#652 have been removed to avoid duplication; 12 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed)
 
 ## AI Agent — Tool Sets & Moderation Pipeline (12)
 - [ ] **Wire moderation tool set into the queue processor** — `moderation.tools.ts` and `resolveToolSet('moderation', ...)` exist but nothing calls them from a worker context. (Backend, Nest.js)
 - [ ] **Add retry/backoff for failed `ai-moderation` jobs** — Once the processor exists, failed moderation jobs need a DLQ pattern similar to `transaction-retry.worker.ts`. (Backend)
 - [ ] **Add idempotency guard to moderation job processing** — Prevent double-flagging the same listing if a job is retried or redelivered. (Backend)
-- [ ] **Emit metrics for moderation queue depth and processing latency** — No visibility into how many listings are awaiting AI moderation. (Backend, telemetry)
-- [ ] **Add manual re-trigger endpoint for a listing's moderation pass** — Admins need a way to re-run moderation after a listing is edited. (Backend)
 - [ ] **Add integration test for the full listing-created → flag → admin-resolve pipeline** — No end-to-end test covers the whole moderation flow today. (Backend, test)
 - [ ] **Document the `ai-moderation` queue contract in `tools/README.md`** — Update the status table once the processor ships. (Backend, documentation)
-- [ ] **Add dead-letter alerting for exhausted moderation retries** — Operators should be notified when a moderation job permanently fails. (Backend, telemetry)
 
 ## AI Agent — Usage, Cost & Safety (11)
-- [ ] **Add cost alerting when aggregate Anthropic spend crosses a threshold** — No operator-facing alert exists for runaway AI spend. (Backend, telemetry)
-- [ ] **Add eval harness for tool-call correctness regression testing** — `marketplace.tools.spec.ts` covers unit behavior but there's no scenario-based eval suite for the agent's tool-selection quality. (Backend, test)
-- [ ] **Add configurable per-user AI chat rate limits for admins** — Rate limits in `ai-chat-rate-limit.guard.ts` are currently fixed, not admin-tunable per user tier. (Backend)
 
 ## Auth & Security (10)
 - [ ] **Make Stellar network passphrase configurable per environment** — `stellar-signature.guard.ts`/`stellar.config.ts` should cleanly separate testnet/mainnet passphrases. (Backend, Rust)
@@ -42,8 +36,6 @@ Total entries: 126 (24 entries used to create GitHub issues #527-#534, #569-#573
 - [ ] **Add bid retraction window with penalty tracking** — No support for a grace period to retract an accidental bid. (Backend)
 - [ ] **Add WebSocket/event broadcast on new highest bid** — `bid` module has no real-time push to connected clients. (Backend)
 - [ ] **Add reserve-price-not-met handling on auction settlement** — Confirm settlement correctly returns the NFT unsold if reserve isn't met. (Backend)
-- [ ] **Add pagination to `GET auction/:id/bids`** — Long bid histories on popular auctions need cursor pagination. (Backend)
-- [ ] **Add test coverage for concurrent bid race conditions** — No test simulates two bids landing near-simultaneously to confirm correct ordering/locking. (Backend, test)
 
 ## Collections & Factory (8)
 - [ ] **Add rate limiting to `factory/create` collection deployment** — No throttle preventing rapid repeated collection contract deployments per user. (Backend)
@@ -68,11 +60,7 @@ Total entries: 126 (24 entries used to create GitHub issues #527-#534, #569-#573
 
 ## Payments & Transactions (10)
 - [ ] **Add payment provider integration for fiat on-ramp (if in scope)** — No fiat payment path exists; confirm whether this is required for MVP and scope accordingly. (Backend)
-- [ ] **Add `transaction-retry.controller.ts` DLQ bulk-retry rate limiting** — `dlq/bulk-retry` could overwhelm downstream services if triggered on a large backlog without throttling. (Backend)
-- [ ] **Add transaction gas/fee estimation caching** — `:id/gas` likely calls Horizon/Soroban RPC per request; add short-TTL caching. (Backend)
-- [ ] **Add alerting when DLQ size exceeds a threshold** — `transaction-retry.controller.ts` metrics exist but no alert fires on a growing backlog. (Backend, telemetry)
 - [ ] **Add transaction signing timeout and cleanup for abandoned `:id/sign` flows** — No cleanup for transactions left in a pending-signature state indefinitely. (Backend)
-- [ ] **Add reconciliation job comparing on-chain state to `transaction` table records** — No scheduled check that DB transaction status matches actual Horizon ledger state. (Backend)
 - [ ] **Add batch transaction execution failure isolation** — `transaction.controller.ts` `batch/execute` should confirm one failing transaction doesn't abort the whole batch unnecessarily. (Backend)
 - [ ] **Add test coverage for `:id/recover`** — Confirm recovery logic for stuck transactions has explicit test scenarios. (Backend, test)
 - [ ] **Add cleanup job configuration documentation for `cleanup/:days`** — No documented default retention policy for transaction retry records. (Backend, documentation)

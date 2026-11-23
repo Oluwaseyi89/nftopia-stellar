@@ -4,7 +4,7 @@ Minimal issue titles + one-line descriptions, grouped by concern, generated from
 
 Note: the Starknet-to-Stellar migration is already effectively complete (only one stale type reference remains) — this corrects an outdated claim in the repo root's `NEW_ISSUES.md`.
 
-Total entries: 125 (25 entries used to create GitHub issues #535-#542, #576-#580, and #653-#664 have been removed to avoid duplication)
+Total entries: 118 (25 entries used to create GitHub issues #535-#542, #576-#580, and #653-#664 have been removed to avoid duplication; 7 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed)
 
 ## Legacy Starknet Cleanup (2)
 - [ ] **Remove stale Starknet type references from `lib/stores/types.ts`** — Migration to `@stellar/stellar-sdk`/Freighter is otherwise complete; one leftover Starknet-named type/comment remains. (frontend, Typescript)
@@ -15,11 +15,9 @@ Total entries: 125 (25 entries used to create GitHub issues #535-#542, #576-#580
 - [ ] **Add AI chat accessibility support (screen reader live region for streamed replies)** — Streaming text needs ARIA live-region handling so screen readers don't read every token. (frontend)
 
 ## Marketplace Browsing & Discovery (7)
-- [ ] **Add saved/marketplace filter presets** — Users can filter but cannot save a filter combination for reuse. (frontend)
 - [ ] **Add infinite-scroll virtualization for large marketplace result sets** — Confirm large listings pages use windowing/virtualization, not full DOM render. (frontend)
 - [ ] **Add marketplace empty-state variants for zero-results-after-filter vs. zero-listings** — Confirm these two states are visually distinct, matching the mobile empty-state pattern. (frontend)
 - [ ] **Add trending/featured collections carousel to homepage** — Confirm homepage surfaces trending content, not just static sections. (frontend)
-- [ ] **Add price-range slider input to marketplace filters** — Confirm filter UI supports a draggable price range, not just min/max text fields. (frontend)
 
 ## NFT Detail & Minting (7)
 - [ ] **Add NFT ownership/transfer history timeline to the detail page** — Confirm the detail page visualizes provenance, not just current owner. (frontend)
@@ -102,13 +100,8 @@ Total entries: 125 (25 entries used to create GitHub issues #535-#542, #576-#580
 - [ ] **Expand `i18n-README.md` with a translation-contribution workflow** — Confirm the doc covers how a contributor adds a new locale end-to-end. (frontend, documentation)
 
 ## Payments & Checkout UX (8)
-- [ ] **Add multi-step checkout progress indicator for fixed-price purchases** — Confirm users see clear step feedback (review → sign → confirm) during buy flow. (frontend)
-- [ ] **Add downloadable purchase receipt/certificate** — No confirmed PDF/receipt generation after a successful NFT purchase. (frontend)
-- [ ] **Add insufficient-balance pre-check before submitting a transaction** — Confirm the UI blocks submission early with a clear message rather than failing on-chain. (frontend)
-- [ ] **Add offer accept/counter-offer UI on NFT detail page** — Confirm sellers can review and counter incoming offers from the frontend. (frontend)
 - [ ] **Add bulk offer review dashboard for creators with many pending offers** — Confirm creators aren't limited to reviewing offers one NFT at a time. (frontend)
 - [ ] **Add payout/withdrawal history screen for creator earnings** — Confirm creators can see a full ledger of royalty/sale payouts. (frontend)
-- [ ] **Add tax-reporting CSV export for sales history** — No confirmed export format suitable for creator tax reporting. (frontend)
 
 ## Component Library & Design System (8)
 - [ ] **Set up Storybook (or equivalent) for `components/ui`** — No isolated component catalog exists for design review and reuse. (frontend, documentation)
