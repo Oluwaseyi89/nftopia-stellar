@@ -2,7 +2,7 @@
 
 Minimal issue titles + one-line descriptions, grouped by concern, generated from a codebase study on 2026-09-21. Source list for expanding into full GitHub issues (see repo issue template pattern: Summary / Discord link / Problem Statement / Required Changes / Acceptance Criteria / Directory). Suggested label(s) in parentheses — never apply "Stellar Wave", "GrantFox", "GrantFox OSS", "Maybe Rewarded", "Official Campaign", "Official Campaign | FWC26", "Third Campaign", "duplicate", "invalid", "question", "wontfix", "good first issue", or "help wanted" to anything sourced from this file.
 
-Total entries: 114 (24 entries used to create GitHub issues #527-#534, #569-#573, and #641-#652 have been removed to avoid duplication; 12 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed)
+Total entries: 107 (24 entries used to create GitHub issues #527-#534, #569-#573, and #641-#652 have been removed to avoid duplication; 12 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed; 7 further entries used to create GitHub issues #808-#815 (2026-12-13) have been removed — #808 and the 8 ai-agent issues #816-#823 came from a fresh code study, not from lines in this file)
 
 ## AI Agent — Tool Sets & Moderation Pipeline (12)
 - [ ] **Wire moderation tool set into the queue processor** — `moderation.tools.ts` and `resolveToolSet('moderation', ...)` exist but nothing calls them from a worker context. (Backend, Nest.js)
@@ -47,21 +47,18 @@ Total entries: 114 (24 entries used to create GitHub issues #527-#534, #569-#573
 - [ ] **Add event replay reconciliation between `collection-factory` and the indexer** — Ensure `contract-event-indexer.job.ts` and factory creation stay consistent after downtime. (Backend)
 - [ ] **Add test coverage for unauthorized mint attempts on `collection-factory`** — Confirm non-owner mint/transfer calls are rejected with clear errors. (Backend, test)
 
-## Listings, Offers & Orders (10)
+## Listings, Offers & Orders (8)
 - [ ] **Add listing expiration/auto-delist scheduled job** — No background job removes stale listings past a configured TTL. (Backend)
 - [ ] **Add offer expiration handling** — `offer` module has create/accept/cancel but no automatic expiry of stale offers. (Backend)
-- [ ] **Add counter-offer support** — No endpoint allows a seller to propose a counter price on a pending offer. (Backend)
 - [ ] **Add order status webhook/event emission for downstream consumers** — `order.controller.ts` status changes aren't broadcast to notifications/telemetry. (Backend)
 - [ ] **Add `:id/stats` caching for order analytics** — Likely recomputed per request; add caching similar to collection stats. (Backend)
-- [ ] **Add idempotency keys to `POST` order creation and execution** — Retried client requests could create duplicate orders without an idempotency key. (Backend)
 - [ ] **Add refund/reversal flow for failed order execution** — No documented path for reversing a partially-executed order. (Backend)
 - [ ] **Add test coverage for `:id/cancel` after partial execution** — Confirm cancellation is blocked or handled correctly once execution has started. (Backend, test)
 - [ ] **Add GraphQL mutation parity check for order/listing/offer REST endpoints** — Confirm every REST write path has (or intentionally lacks) a GraphQL equivalent, documented. (Backend, graphql, documentation)
 
-## Payments & Transactions (10)
+## Payments & Transactions (9)
 - [ ] **Add payment provider integration for fiat on-ramp (if in scope)** — No fiat payment path exists; confirm whether this is required for MVP and scope accordingly. (Backend)
 - [ ] **Add transaction signing timeout and cleanup for abandoned `:id/sign` flows** — No cleanup for transactions left in a pending-signature state indefinitely. (Backend)
-- [ ] **Add batch transaction execution failure isolation** — `transaction.controller.ts` `batch/execute` should confirm one failing transaction doesn't abort the whole batch unnecessarily. (Backend)
 - [ ] **Add test coverage for `:id/recover`** — Confirm recovery logic for stuck transactions has explicit test scenarios. (Backend, test)
 - [ ] **Add cleanup job configuration documentation for `cleanup/:days`** — No documented default retention policy for transaction retry records. (Backend, documentation)
 
@@ -75,19 +72,16 @@ Total entries: 114 (24 entries used to create GitHub issues #527-#534, #569-#573
 - [ ] **Add test coverage for `notifications.gateway.ts` reconnect scenarios** — No test confirms correct behavior when a client reconnects mid-session. (Backend, test)
 - [ ] **Add admin broadcast notification endpoint** — No way for admins to send a platform-wide announcement notification. (Backend)
 
-## Social (6)
+## Social (5)
 - [ ] **Add pagination to `GET users/:id/followers` and `following`** — Popular accounts could return very large unpaginated lists. (Backend)
-- [ ] **Add rate limiting to follow/unfollow to prevent spam-following** — No throttle on `POST users/:id/follow`. (Backend)
 - [ ] **Add caching for `GET feed`** — Activity feed generation likely recomputes per request; add caching with sane invalidation. (Backend)
 - [ ] **Add block/mute user capability distinct from unfollow** — No endpoint to prevent a specific user from interacting (follow, comment-equivalent) with another. (Backend)
 - [ ] **Add test coverage for `mutual/:id` mutual-follow logic** — Confirm mutual-follow computation is covered by tests. (Backend, test)
 - [ ] **Add `suggestions` endpoint relevance tuning documentation** — Document the algorithm/signals behind follow suggestions for future tuning. (Backend, documentation)
 
-## Stellar Integration & Indexer (10)
+## Stellar Integration & Indexer (8)
 - [ ] **Add retry/backoff to `soroban-rpc.service.ts` RPC calls** — No resilience against transient Soroban RPC failures. (Backend, Rust)
-- [ ] **Add circuit breaker for Horizon/Soroban RPC outages** — Repeated failures should short-circuit rather than retry indefinitely and cascade latency. (Backend)
 - [ ] **Add contract event indexer backfill command** — `contract-event-indexer.job.ts`/`indexer.service.ts` should support replaying historical events after downtime, not just live tailing. (Backend)
-- [ ] **Add indexer lag metric and alerting** — No visibility into how far behind the indexer is from the current ledger. (Backend, telemetry)
 - [ ] **Add multi-network config support (testnet/mainnet) to `stellar.config.ts`** — Confirm clean separation, not just a single hardcoded network. (Backend, Rust)
 - [ ] **Add `marketplace-settlement.client.ts` typed error mapping from contract error codes** — Raw contract errors should map to meaningful backend error types. (Backend, Rust)
 - [ ] **Add `transaction-contract.client.ts` usage/role clarification or removal** — Confirm whether this client is still needed given `transaction` module overlap noted in the contracts backlog. (Backend, Rust, documentation)
@@ -138,11 +132,10 @@ Total entries: 114 (24 entries used to create GitHub issues #527-#534, #569-#573
 - [ ] **Add test coverage for `interceptors/` cross-cutting behavior** — Confirm request/response interceptors have dedicated unit tests. (Backend, test)
 - [ ] **Add regression test suite for `verify-auth.js` manual script's scenarios** — Convert this ad-hoc root-level script into proper automated auth tests. (Backend, test)
 
-## CI/CD & Infra (7)
+## CI/CD & Infra (6)
 - [ ] **Split CI into lint, test, build, and security-scan jobs with required checks** — Confirm the pipeline separates concerns rather than one monolithic job. (Backend, docker)
 - [ ] **Add path-based workflow triggers scoped to `nftopia-backend/`** — Avoid running backend CI on unrelated frontend/mobile-only changes. (Backend, docker)
 - [ ] **Add dependency caching for faster CI runs** — Confirm pnpm/npm caching is configured to reduce pipeline time. (Backend, docker)
-- [ ] **Add database migration check job running against a CI Postgres instance** — No CI step verifies `migrations/` apply cleanly. (Backend, docker)
 - [ ] **Harden `docker-compose.prod.yml` with resource limits and health checks** — Confirm production compose config sets memory/CPU limits and container health checks. (Backend, docker)
 - [ ] **Add secret-scanning to CI** — No automated check blocks committed credentials/keys. (Backend, docker)
 - [ ] **Add semantic-release or changesets automation for backend versioning** — No automated versioning/changelog generation exists. (Backend, docker, documentation)

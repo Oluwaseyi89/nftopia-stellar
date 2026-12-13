@@ -2,7 +2,7 @@
 
 Minimal issue titles + one-line descriptions, grouped by concern, generated from a codebase study on 2026-09-21. `nftopia-admin` is an essentially unbuilt Vite + React 19 + TypeScript + Tailwind v4 + i18next scaffold (a static placeholder `App.tsx`, no router, no auth, no data fetching, no real screens) — this backlog sequences foundational work first, then maps feature screens onto the substantial admin-relevant API surface already implemented in `nftopia-backend` (`src/admin/admin.controller.ts`, `src/admin/admin-ai-flags.controller.ts`, `src/modules/collection/collection.controller.ts` admin verification routes, `src/modules/transaction/transaction-retry.controller.ts`, and more). There is currently no dedicated "admin" GitHub label on the repo — recommend creating one before turning these into issues. Source list for expanding into full GitHub issues (see repo issue template pattern: Summary / Discord link / Problem Statement / Required Changes / Acceptance Criteria / Directory). Suggested label(s) in parentheses — never apply "Stellar Wave", "GrantFox", "GrantFox OSS", "Maybe Rewarded", "Official Campaign", "Official Campaign | FWC26", "Third Campaign", "duplicate", "invalid", "question", "wontfix", "good first issue", or "help wanted" to anything sourced from this file.
 
-Total entries: 119 (24 entries used to create GitHub issues #559-#566, #600, #604, #606, and #689-#700 have been removed to avoid duplication; 7 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed)
+Total entries: 111 (24 entries used to create GitHub issues #559-#566, #600, #604, #606, and #689-#700 have been removed to avoid duplication; 7 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed; 8 further entries used to create GitHub issues #842-#849 (2026-12-13) have been removed)
 
 ## Foundation — Routing, Auth, Layout, Data Fetching (15)
 - [ ] **Add an admin-role guard distinguishing admin from regular authenticated users** — Backend auth issues a JWT with no confirmed admin-role claim consumed by any client yet; define and enforce it here. (Typescript, enhancement)
@@ -13,9 +13,8 @@ Total entries: 119 (24 entries used to create GitHub issues #559-#566, #600, #60
 - [ ] **Wire `src/i18n.ts` locale switcher into the new `AppShell` header** — i18next is configured with `en`/`es` locales but nothing in the UI lets an admin switch language yet. (Typescript)
 - [ ] **Add a loading-skeleton component library for list/table views** — No shared skeleton components exist for the data-heavy screens about to be built. (Typescript)
 
-## User Management (8)
+## User Management (7)
 - [ ] **Add ban history/audit trail display per user** — No UI surfaces past moderation actions taken against a user. (Typescript)
-- [ ] **Add user role/permission display and edit (if backend supports roles)** — Confirm whether `users.service.ts` models admin/moderator roles, and surface/edit them here if so. (Typescript, Integration)
 
 ## Collection Verification (8)
 - [ ] **Add collection detail preview within the verification review screen** — Reviewers need to see collection metadata/artwork before approving, not just an ID. (Typescript)
@@ -55,8 +54,7 @@ Total entries: 119 (24 entries used to create GitHub issues #559-#566, #600, #60
 - [ ] **Add 2FA enforcement for admin accounts** — Given the destructive actions available (ban, bulk retry), admin accounts should require `two-factor.service.ts` verification. (Typescript, Integration)
 - [ ] **Add IP allowlist or session-device tracking for admin logins** — No extra hardening exists for the highest-privilege accounts on the platform. (Typescript)
 
-## Testing (8)
-- [ ] **Add component tests for `AppShell` layout and navigation** — No test coverage exists for the new foundational layout once built. (test)
+## Testing (7)
 - [ ] **Add integration tests for the auth guard and protected-route redirect** — Critical security path with no test coverage. (test)
 - [ ] **Add tests for the shared `DataTable` component (sort/paginate/empty/error)** — Reused across nearly every screen; needs solid coverage. (test)
 - [ ] **Add tests for each API-consuming screen's loading/error/success states** — No confirmed pattern for testing async data screens yet. (test)
@@ -87,8 +85,7 @@ Total entries: 119 (24 entries used to create GitHub issues #559-#566, #600, #60
 - [ ] **Document the admin role model and how it's granted** — No doc explains how a user account becomes an admin/moderator. (documentation)
 - [ ] **Document each backend admin endpoint this app consumes, with request/response shapes** — No single reference maps admin UI actions to backend routes for future contributors. (documentation)
 
-## Social & Notifications Moderation Tools (6)
-- [ ] **Build a social-graph inspection screen (followers/following) for a given user** — Consumes `nftopia-backend`'s `social` module (`users/:id/followers`, `following`, `counts`) with no admin consumer today. (Typescript, Integration)
+## Social & Notifications Moderation Tools (5)
 - [ ] **Add follow/unfollow relationship removal tool for abuse cases** — No admin path to sever an abusive follow relationship. (Typescript, Integration)
 - [ ] **Build activity-feed moderation view for a flagged user** — Consumes `GET feed`/`users/:id/activities` for investigating reported accounts. (Typescript, Integration)
 - [ ] **Add notification template preview/editor consuming `email.service.ts`/`template.service.ts`** — No UI lets an admin preview transactional email templates before they ship. (Typescript, Integration)
@@ -117,17 +114,14 @@ Total entries: 119 (24 entries used to create GitHub issues #559-#566, #600, #60
 - [ ] **Add scanned-content review queue consuming `scan-admin.controller.ts`** — No admin consumer of the malware/content scan results exists yet. (Typescript, Integration)
 - [ ] **Add manual asset takedown tool for confirmed policy violations** — No way to remove/quarantine a specific asset independent of the AI-flag pipeline. (Typescript, Integration)
 
-## System Settings & Feature Flags (5)
-- [ ] **Build a system settings screen consuming `jobs/system-settings.entity.ts`** — Indexer/job runtime settings exist on the backend with no admin UI to view or change them. (Typescript, Integration)
+## System Settings & Feature Flags (4)
 - [ ] **Add feature-flag toggle screen for platform-wide feature rollouts** — No admin UI exists to gate features (pending a backend feature-flag store). (Typescript, Integration)
 - [ ] **Add maintenance-mode toggle with a user-facing banner** — No way for admins to signal planned downtime to end users. (Typescript, Integration)
 - [ ] **Add rate-limit configuration screen (per-endpoint or per-role)** — No admin control over throttle values used by backend guards. (Typescript, Integration)
 - [ ] **Add Stellar network switch indicator/control (testnet vs. mainnet) for the admin app itself** — Admin app needs the same explicit network awareness as `nftopia-frontend`/`nftopia-mobile-app`. (Typescript)
 
-## Reporting & Export (5)
+## Reporting & Export (3)
 - [ ] **Add scheduled report generation (daily/weekly platform summary email)** — No automated reporting exists; admins must check dashboards manually. (Typescript, Integration)
-- [ ] **Add CSV export for the user list with applied filters** — No export option on the Users screen once built. (Typescript)
-- [ ] **Add CSV export for the transaction/DLQ dashboard** — Finance/ops need offline records of settlement failures and retries. (Typescript)
 - [ ] **Add PDF summary export for a single collection's verification decision** — Useful for record-keeping/appeals process. (Typescript)
 - [ ] **Add audit-log export for compliance requests** — Regulatory/compliance requests may need the full admin action history exported. (Typescript)
 
@@ -139,12 +133,10 @@ Total entries: 119 (24 entries used to create GitHub issues #559-#566, #600, #60
 - [ ] **Add empty-state illustrations for each list screen with zero records** — No shared empty-state pattern exists yet, matching the one planned for other apps. (Typescript)
 - [ ] **Add custom 404 page within the admin router** — No fallback route exists yet since there's no router. (Typescript)
 
-## Performance & Security Hardening (5)
+## Performance & Security Hardening (3)
 - [ ] **Add request-level loading and optimistic UI for mutating actions (ban/approve/resolve)** — Avoid janky full-page reloads after every admin action. (Typescript)
 - [ ] **Add debounced search inputs across all list screens** — Prevent excessive API calls on every keystroke once search filters exist. (Typescript)
 - [ ] **Add Content-Security-Policy headers for the admin app's hosting config** — Higher-privilege tool; should be hardened at least as much as the public frontend. (Typescript)
-- [ ] **Add automatic logout on inactivity for admin sessions** — Given the destructive actions available, an idle admin session is a real risk. (Typescript)
-- [ ] **Add dependency vulnerability scanning to CI for `nftopia-admin`** — No confirmed automated audit of this app's npm dependencies. (docker)
 
 ## Payments & Financial Ops (5)
 - [ ] **Build a payments overview screen once `payment.module.ts` is implemented on the backend** — Backend payment module is currently an empty shell; admin tooling should be planned alongside it. (Typescript, Integration)

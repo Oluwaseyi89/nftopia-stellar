@@ -12,13 +12,12 @@ arbitration in `dispute_resolution.rs`) are intentionally excluded here.
 
 Each entry: `- [ ] **Title** — description. _(kind: ...)_`
 
-Total entries: 124 (20 entries used to create GitHub issues #551-#558, #595, and #677-#688 have been removed to avoid duplication — one of the #677-#688 batch, the `nft_contract::burn()` pause-enforcement fix, was a bonus finding during verification and was never a literal line in this file, so only 11 lines were removed for that batch of 12; 6 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed)
+Total entries: 115 (20 entries used to create GitHub issues #551-#558, #595, and #677-#688 have been removed to avoid duplication — one of the #677-#688 batch, the `nft_contract::burn()` pause-enforcement fix, was a bonus finding during verification and was never a literal line in this file, so only 11 lines were removed for that batch of 12; 6 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18); 9 further entries used to create GitHub issues #799-#807 (2026-12-13) have been removed)
 
-## nft_contract — Correctness & Hardening (15)
+## nft_contract — Correctness & Hardening (14)
 
 - [ ] **Document and test the metadata-freeze transition in `metadata.rs`** — verify `MetadataFrozen` can only move false→true, never back, and add a test asserting a post-freeze update is rejected. _(kind: Rust, Soroban, test)_
 - [ ] **Verify `transfer.rs` clears per-token approvals on transfer** — confirm an approval granted to a previous operator cannot be used after ownership changes. _(kind: Rust, Soroban, bug)_
-- [ ] **Add supply-cap boundary tests for `validate_supply_cap`** — cover `max_supply == 0` (unlimited vs. disabled?) and minting exactly at the cap in `storage.rs`. _(kind: Rust, Soroban, test)_
 - [ ] **Add contract-level pause/unpause to `nft_contract`** — confirm whether `IsPaused` (set at `initialize`) is actually checked by `mint`/`transfer`/`burn`; if not enforced everywhere, wire it in consistently. _(kind: Rust, Soroban, bug)_
 - [ ] **Add royalty percentage upper-bound test at exactly `MAX_ROYALTY_BPS`** — boundary-test `royalty.rs` at the cap and cap+1 to confirm the off-by-one behavior is intended. _(kind: Rust, Soroban, test)_
 - [ ] **Add ownership-transfer event assertions to `events.rs` tests** — confirm every state-changing entrypoint (mint, transfer, burn, royalty update) emits the expected event with correct topics/data. _(kind: Rust, Soroban, test)_
@@ -26,14 +25,13 @@ Total entries: 124 (20 entries used to create GitHub issues #551-#558, #595, and
 - [ ] **Add fuzz test for `TokenAttribute` vector size limits in `types.rs`** — confirm an attacker can't mint a token with an unbounded attributes vector to inflate storage cost. _(kind: Rust, Soroban, test)_
 - [ ] **Audit `error.rs` for consistent error granularity** — check that distinct failure modes (unauthorized, not-found, already-exists, invalid-input) map to distinct `ContractError` variants rather than being collapsed. _(kind: Rust, Soroban, enhancement)_
 
-## collection_factory (12)
+## collection_factory (11)
 
 - [ ] **Add per-creator collection creation rate limit** — confirm `factory.rs` has anti-spam throttling on `create` beyond whatever fee is charged; add one if missing. _(kind: Rust, Soroban, bug)_
 - [ ] **Add deterministic (CREATE2-equivalent) deployment option** — evaluate whether Soroban supports predictable collection contract addresses and add support if it does, for off-chain address precomputation. _(kind: Rust, Soroban, enhancement)_
 - [ ] **Add richer factory events for indexer consumption** — confirm `events.rs` emits creator, collection ID, and tx metadata sufficient for the backend indexer to avoid extra RPC round-trips. _(kind: Rust, Soroban, enhancement)_
 - [ ] **Add test for unauthorized `create` call** — `test.rs` should assert a non-permitted caller cannot deploy a collection if the factory restricts who may call `create`. _(kind: Rust, Soroban, test)_
 - [ ] **Add test for invalid collection config rejection** — assert `factory.rs` rejects a zero/invalid `max_supply` or malformed config before deployment. _(kind: Rust, Soroban, test)_
-- [ ] **Add `get_collection_count` pagination for `list`-style queries** — `verify_contract.sh` calls `get_collection_count`; confirm there's a companion paginated listing function, not just a count. _(kind: Rust, Soroban, enhancement)_
 - [ ] **Reduce `.unwrap()` usage in `collection_factory` non-test code** — same audit as `nft_contract`, applied to `factory.rs`/`storage.rs`. _(kind: Rust, Soroban, bug)_
 - [ ] **Add factory pause/admin-control tests** — confirm and test that an admin can pause new collection creation platform-wide. _(kind: Rust, Soroban, test)_
 - [ ] **Document the factory→collection initialization handshake** — add doc comments explaining exactly what `factory.rs` passes to a newly deployed `nft_contract` instance's `initialize`. _(kind: documentation)_
@@ -75,32 +73,27 @@ Total entries: 124 (20 entries used to create GitHub issues #551-#558, #595, and
 - [ ] **Add dispute-linked escrow freeze test** — confirm funds/NFT related to a disputed transaction are frozen from further settlement until the dispute resolves. _(kind: Rust, Soroban, test)_
 - [ ] **Document the dispute lifecycle state diagram** — add a doc comment or README section mapping `initiate → vote → resolve/timeout` states in `dispute_resolution.rs`. _(kind: documentation)_
 
-## marketplace_settlement — Fees & Royalties (8)
+## marketplace_settlement — Fees & Royalties (7)
 
 - [ ] **Add test for `calculate_complex_royalties` with multiple beneficiaries** — `royalty_distributor.rs` exposes a "complex" royalty calculation path; confirm `test.rs` covers split royalties across more than one recipient. _(kind: Rust, Soroban, test)_
-- [ ] **Audit `enforce_royalty_payment` for bypass via direct settlement paths** — confirm every sale/trade path (fixed-price, auction, bundle, atomic swap) routes through royalty enforcement, not just the primary listing flow. _(kind: Rust, Soroban, bug)_
 - [ ] **Add VIP fee exemption abuse test** — `fee_manager.rs`'s `add_vip_exemption`/`remove_vip_exemption` need a test confirming only an admin can grant exemptions, not any caller. _(kind: Rust, Soroban, test)_
 - [ ] **Add tiered/time-based fee boundary tests** — `calculate_tiered_fee` and `calculate_time_based_fee` need tests at tier boundaries and time-window edges. _(kind: Rust, Soroban, test)_
 - [ ] **Add `get_fee_statistics` accuracy test across mixed asset types** — confirm aggregate fee stats correctly sum across different asset denominations rather than naively adding raw amounts. _(kind: Rust, Soroban, test)_
 - [ ] **Add royalty-vs-fee ordering test for underpriced sales** — confirm behavior when a sale price is too low to cover both platform fee and royalty in full (rejected vs. proportionally reduced). _(kind: Rust, Soroban, bug)_
 - [ ] **Reduce `.unwrap()` usage in `royalty_distributor.rs` and `fee_manager.rs`** — same non-test `.unwrap()` audit. _(kind: Rust, Soroban, bug)_
 
-## marketplace_settlement — Security Hardening (10)
+## marketplace_settlement — Security Hardening (9)
 
 - [ ] **Optimize commitment cleanup in `frontrun_protection.rs`** — the cleanup routine at line 96 is flagged "simplified... in production you'd want a more efficient approach," iterating all bidders rather than expiring commitments individually. _(kind: Rust, Soroban, enhancement)_
 - [ ] **Add commit-reveal timing attack test vectors** — extend `frontrun_protection.rs` tests to cover a bidder revealing at the earliest and latest allowed block/ledger boundary. _(kind: Rust, Soroban, test)_
 - [ ] **Audit `PauseManager` module granularity vs. actual enforcement** — confirm every `ModuleType` variant checked by `check_module_not_paused` is actually invoked at the start of its corresponding entrypoints, with no gaps. _(kind: Rust, Soroban, bug)_
 - [ ] **Add cross-function reentrancy test (not just same-function)** — confirm the reentrancy guard prevents an attacker from re-entering via a *different* guarded function mid-execution, not only the same one. _(kind: Rust, Soroban, test)_
-- [ ] **Add fuzz/property tests for `math_utils.rs`** — property-test fee/royalty percentage math for overflow, rounding direction, and sum-to-100%-or-less invariants. _(kind: Rust, Soroban, test)_
 - [ ] **Audit `time_utils.rs` for ledger-timestamp manipulation resistance** — confirm time-sensitive logic (auction end, dispute window) uses ledger sequence/timestamp in a way that's resistant to the small drift validators are allowed. _(kind: Rust, Soroban, bug)_
 - [ ] **Document the full security module inventory in the README** — the README lists security modules in prose; expand it into a table mapping each module to the specific attack it mitigates and its current maturity (implemented vs. simplified/placeholder). _(kind: documentation)_
 
-## marketplace_settlement — Storage & Pause (7)
+## marketplace_settlement — Storage & Pause (4)
 
-- [ ] **Replace O(n) offset pagination in `transaction_store.rs`** — `list`-style queries at line 88 iterate and count every entry to skip to an offset ("Simple offset implementation... in production you'd want a more efficient approach"), which gets expensive as transaction history grows. _(kind: Rust, Soroban, enhancement)_
-- [ ] **Add storage TTL/bump policy audit across all `storage/*.rs` modules** — confirm `allowlist_store.rs`, `auction_store.rs`, `blocklist_store.rs`, `dispute_store.rs`, and `transaction_store.rs` all extend entry TTLs appropriately to avoid unexpected archival/eviction. _(kind: Rust, Soroban, bug)_
 - [ ] **Add allowlist/blocklist admin-only mutation tests** — confirm only an authorized admin can add/remove entries in `allowlist_store.rs`/`blocklist_store.rs`. _(kind: Rust, Soroban, test)_
-- [ ] **Add storage growth/cost estimate documentation** — document approximate per-entry storage cost for auctions, disputes, and transactions to inform fee sizing. _(kind: documentation)_
 - [ ] **Audit blocklist enforcement coverage** — confirm a blocklisted address is actually checked and rejected at every relevant entrypoint (listing, bidding, trading), not just one. _(kind: Rust, Soroban, bug)_
 - [ ] **Add storage migration/versioning strategy for `storage/*.rs` schema changes** — document how a future field addition to stored structs will be handled for already-persisted entries. _(kind: documentation, enhancement)_
 - [ ] **Reduce `.unwrap()` usage across `storage/*.rs`** — same non-test `.unwrap()` audit applied to the storage layer. _(kind: Rust, Soroban, bug)_
@@ -135,7 +128,7 @@ Total entries: 124 (20 entries used to create GitHub issues #551-#558, #595, and
 - [ ] **Add contract ABI/interface diffing check to CI** — fail CI (or warn loudly) when a public contract method's signature changes without a corresponding version bump, to protect downstream TS clients. _(kind: Rust, Soroban, docker)_
 - [ ] **Add a local multi-contract devnet bootstrap script** — one script that deploys and wires all four contracts together on a local/testnet sandbox for end-to-end backend/frontend development. _(kind: Rust, Soroban, enhancement)_
 
-## Deployment, Versioning & Release Readiness (15)
+## Deployment, Versioning & Release Readiness (13)
 
 - [ ] **Extend `verify_contract.sh` beyond the collection factory** — the script currently only checks `get_collection_count`; add equivalent post-deploy verification calls for `nft_contract`, `marketplace_settlement`, and `transaction_contract`. _(kind: Rust, Soroban, enhancement)_
 - [ ] **Add mainnet deployment checklist and dry-run procedure** — document pre-flight checks (audit sign-off, funded deploy account, network passphrase confirmation) before running `deploy_all.sh` against mainnet. _(kind: documentation)_
@@ -145,8 +138,6 @@ Total entries: 124 (20 entries used to create GitHub issues #551-#558, #595, and
 - [ ] **Document the incident-response checklist referenced at the end of `VERSIONING.md`** — the file's "Incident response checklist" section appears to be cut off/incomplete; finish it. _(kind: documentation)_
 - [ ] **Add a `deployments/` entry schema validation test** — confirm `deployment_manifest.sh` writes entries matching the documented JSON schema, catching malformed manifest writes early. _(kind: Rust, test)_
 - [ ] **Add environment-specific (testnet/futurenet/mainnet) config separation for deploy scripts** — confirm `NETWORK`/`SOURCE` env handling in `deploy_all.sh` can't accidentally target the wrong network from a stale `.env`. _(kind: Rust, Soroban, bug)_
-- [ ] **Add a `cargo audit`/dependency vulnerability scan to CI** — `nftopia-stellar.yml` runs fmt/clippy/test/build but no dependency security audit. _(kind: docker, Rust)_
-- [ ] **Add code coverage reporting to contract CI** — `nftopia-stellar.yml` runs `cargo test` but doesn't measure or report coverage; add `cargo tarpaulin` or equivalent. _(kind: docker, Rust, test)_
 - [ ] **Add WASM build artifact publishing to CI** — `nftopia-stellar.yml` builds release WASM but doesn't upload it as a workflow artifact for reuse by deploy jobs. _(kind: docker)_
 - [ ] **Add a changelog file tracking per-contract version bumps** — `VERSIONING.md` documents *how* to bump a version but no `CHANGELOG.md` records *what* changed at each bump. _(kind: documentation)_
 

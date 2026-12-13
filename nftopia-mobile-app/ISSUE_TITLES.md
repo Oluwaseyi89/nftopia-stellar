@@ -1,6 +1,6 @@
 # nftopia-mobile-app — Issue Backlog (source file)
 
-116 minimal issue entries (of an original 150) generated from a direct audit of the current `nftopia-mobile-app/` codebase (2026-09-21). Each entry is a candidate for expansion into a full GitHub issue following the repo's established template (Summary / Discord link / Problem Statement with real file references / Required Changes / Acceptance Criteria / Directory). 8 entries were used to create GitHub issues #543-#550 and removed; a few additional entries in the original "Auth & Session Backend Integration" section cited specific `authStore.ts` line numbers/TODO comments that did not actually exist in the file (verified false on a follow-up read — that file has no TODO comments at all) and were corrected/removed rather than carried into a public issue. 11 further entries were used to create GitHub issues #665-#676 (of that batch's 12 issues, one — the missing `CollectionDetail` route — was a bonus finding during verification, never a literal line here). 7 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed.
+107 minimal issue entries (of an original 150) generated from a direct audit of the current `nftopia-mobile-app/` codebase (2026-09-21). Each entry is a candidate for expansion into a full GitHub issue following the repo's established template (Summary / Discord link / Problem Statement with real file references / Required Changes / Acceptance Criteria / Directory). 8 entries were used to create GitHub issues #543-#550 and removed; a few additional entries in the original "Auth & Session Backend Integration" section cited specific `authStore.ts` line numbers/TODO comments that did not actually exist in the file (verified false on a follow-up read — that file has no TODO comments at all) and were corrected/removed rather than carried into a public issue. 11 further entries were used to create GitHub issues #665-#676 (of that batch's 12 issues, one — the missing `CollectionDetail` route — was a bonus finding during verification, never a literal line here). 7 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed. 9 further entries were used to create GitHub issues #833-#841 (2026-12-13) and removed.
 
 Do **not** duplicate the 10 still-open mobile-app issues: #399 (secure token storage + biometric), #455 (Receive/QR), #456 (QR scanner), #466 (native share), #467 (haptics), #468 (form input library), #469 (bottom sheet), #470 (currency conversion), #471 (fee estimation), #472 (empty/error states) — those remain the active backlog and are excluded from this file. The other 58 mobile-app issues are closed/implemented; entries below build on top of that work rather than repeating it.
 
@@ -26,7 +26,6 @@ When a title from this file is used to create a real GitHub issue, remove its li
 - [ ] **Add integration tests for `useMarketplaceListings.ts` pagination (cursor + `hasNextPage`)** — the Apollo-backed hook has no test verifying `after`/`endCursor` paging behaves correctly against `GET_MARKETPLACE_LISTINGS_QUERY`. _(kind: mobile-app, test, graphql)_
 - [ ] **Add error and retry UI to `MarketplaceScreen.tsx` for failed GraphQL fetches** — confirm the screen surfaces Apollo error states distinctly from empty results, using the shared empty/error-state work tracked in open issue #472. _(kind: mobile-app, bug)_
 - [ ] **Add cache invalidation strategy for `apolloClient.ts` after a listing purchase/cancel** — confirm the Apollo cache normalizes and updates `listings` after `Listing`/`Order` mutations rather than requiring a manual refetch. _(kind: mobile-app, bug, graphql)_
-- [ ] **Add tests for `useNFTDetail.ts` covering not-found and network-error paths** — no test file exists for this hook alongside `NFTDetailScreen.tsx`. _(kind: mobile-app, test)_
 - [ ] **Add tests for `useTrendingCollections.ts` and `useNewListings.ts`** — neither discovery hook (used by `TrendingCarousel.tsx`/`NewDropsSection.tsx`) has test coverage. _(kind: mobile-app, test)_
 - [ ] **Verify `MarketplaceFiltersStore` filter state survives `MarketplaceScreen` unmount/remount** — confirm filters set via `FilterSheet.tsx` persist correctly when navigating away and back, per `stores/marketplaceFiltersStore.ts`. _(kind: mobile-app, bug)_
 - [ ] **Add skeleton-to-content transition tests for `DiscoverySkeletons.tsx`** — no test confirms skeletons correctly swap for real `MarketplaceListingCard.tsx` content once data resolves. _(kind: mobile-app, test)_
@@ -67,7 +66,6 @@ When a title from this file is used to create a real GitHub issue, remove its li
 - [ ] **Add batch minting support to `MintNFTScreen.tsx`** — backend exposes `POST /:address/batch-mint` on `collection-factory`; no mobile UI exposes batch minting. _(kind: mobile-app, enhancement)_
 - [ ] **Add draft/save-for-later support to `MintNFTScreen.tsx`** — confirm an in-progress mint form (image + metadata) survives an accidental navigation away or app kill. _(kind: mobile-app, enhancement)_
 - [ ] **Add creator dashboard analytics charts to `CreatorDashboardScreen.tsx`/`AnalyticsDashboardScreen.tsx`** — confirm real sales/views/followers trends render, not placeholder numbers. _(kind: mobile-app, bug)_
-- [ ] **Add unit tests for `stores/creatorStore.ts`** — no `__tests__/creatorStore.test.ts` exists despite the store backing `CreatorDashboardScreen`, `MyNFTsScreen`, `MintNFTScreen`, and `EarningsScreen`. _(kind: mobile-app, test)_
 - [ ] **Add image compression/resizing before upload in `MintNFTScreen.tsx`** — confirm large photos are downscaled client-side before hitting storage, using `OptimizedImage.tsx`/`src/config/image.config.ts` conventions. _(kind: mobile-app, enhancement)_
 
 ## Search
@@ -77,7 +75,6 @@ When a title from this file is used to create a real GitHub issue, remove its li
 - [ ] **Add recent-searches list to `SearchResultsScreen.tsx`** — no store persists a user's recent search terms for quick re-entry. _(kind: mobile-app, enhancement)_
 - [ ] **Add search suggestions/autocomplete** — no typeahead exists as the user types in `SearchBar.tsx`. _(kind: mobile-app, enhancement)_
 - [ ] **Add search result type filters (NFTs vs. collections vs. creators)** — confirm `SearchResultsScreen.tsx` can scope results by entity type. _(kind: mobile-app, enhancement)_
-- [ ] **Add unit tests for `stores/searchStore.ts`** — no `__tests__/searchStore.test.ts` exists. _(kind: mobile-app, test)_
 - [ ] **Add empty state for zero search results** — align with the shared empty-state work tracked in open issue #472, specifically for the "no results for '{query}'" case. _(kind: mobile-app, enhancement)_
 - [ ] **Add search analytics events** — wire query submission and result-tap events into `useAnalytics.ts`. _(kind: mobile-app, telemetry)_
 - [ ] **Add voice search entry point (optional, behind a feature flag)** — evaluate `expo-speech`/OS dictation as a low-effort search input alternative. _(kind: mobile-app, enhancement)_
@@ -86,7 +83,6 @@ When a title from this file is used to create a real GitHub issue, remove its li
 ## Wallet, Payments & Address Book Hardening
 
 - [ ] **Add multi-wallet selector to `SendScreen.tsx`** — confirm the send flow lets a user pick which wallet/account to send from when `stores/walletStore.ts` holds more than one. _(kind: mobile-app, enhancement)_
-- [ ] **Add trustline creation flow for non-XLM assets on `SendScreen.tsx`** — confirm sending an asset the recipient hasn't trusted yet is detected and explained, not just a failed transaction. _(kind: mobile-app, enhancement)_
 - [ ] **Add spending confirmation via biometric/PIN before submitting from `SendScreen.tsx`** — confirm high-value transfers require a second auth factor, building on `BiometricConfirmationDialog.tsx`. _(kind: mobile-app, enhancement)_
 - [ ] **Add duplicate-address validation between `AddressBookScreen.tsx` entries** — confirm the store-level validation (tracked for `addressBookStore.ts`) is enforced in the actual add/edit UI. _(kind: mobile-app, bug)_
 - [ ] **Add transaction detail drill-down from `TransactionHistoryScreen.tsx`** — confirm tapping a row opens a detail view with hash, memo, and a block-explorer link, using `src/utils/explorerUrl.ts`-equivalent logic (mirrors `nftopia-admin/src/utils/explorerUrl.ts`). _(kind: mobile-app, enhancement)_
@@ -113,20 +109,16 @@ When a title from this file is used to create a real GitHub issue, remove its li
 - [ ] **Add creator suggestions section using `GET /social/suggestions`** — no mobile UI surfaces suggested creators to follow. _(kind: mobile-app, enhancement)_
 - [ ] **Add mutual-followers display using `GET /social/mutual/:id`** — no UI shows "followed by X and Y others" on `CreatorProfileScreen.tsx`. _(kind: mobile-app, enhancement)_
 - [ ] **Add activity feed screen using `GET /social/feed`** — confirm a dedicated feed of followed creators' activity exists, distinct from `NotificationsScreen.tsx`. _(kind: mobile-app, enhancement)_
-- [ ] **Add profile edit flow to `ProfileScreen.tsx`** — confirm avatar, display name, and bio can be edited, not just viewed. _(kind: mobile-app, enhancement)_
-- [ ] **Add "report user" entry point to `CreatorProfileScreen.tsx`** — confirm `ReportModal.tsx`/`report.service.ts` (already built) is actually reachable from a creator's profile, not only from NFT/listing content. _(kind: mobile-app, bug)_
 - [ ] **Add follower/following count tap-through to a user list screen** — confirm counts on `CreatorProfileScreen.tsx` are tappable and open a paginated list via `GET /social/users/:id/followers`/`following`. _(kind: mobile-app, enhancement)_
 - [ ] **Add block-user capability alongside existing report flow** — evaluate whether `report.service.ts`'s "hide this for me" action should extend to a persistent block list. _(kind: mobile-app, enhancement)_
 - [ ] **Add unit tests for social data hooks/store** — no test coverage exists for whatever hook backs `CreatorProfileScreen.tsx`'s follow state. _(kind: mobile-app, test)_
 
 ## State Management Test Coverage & Store Hardening
 
-- [ ] **Add unit tests for `stores/toastStore.ts`** — no test covers the toast queue/auto-dismiss logic backing `components/Toast.tsx`/`src/components/Toast.tsx`. _(kind: mobile-app, test)_
 - [ ] **Audit `stores/` vs `src/stores/` vs `lib/zustand/` for further duplicated state** — beyond auth/address-book/toast, confirm no other store has a stale duplicate across these three locations. _(kind: mobile-app, bug)_
 - [ ] **Document the canonical store location convention** — add a short section to the mobile app README clarifying `stores/` is canonical (or whichever is chosen) so new stores aren't added to the wrong directory. _(kind: mobile-app, documentation)_
 - [ ] **Add a lint rule or CI check flagging duplicate-named files across `screens/`/`src/screens/` and `stores/`/`src/stores/`** — prevent the duplication pattern above from recurring. _(kind: mobile-app, test)_
 - [ ] **Add rehydration tests for all `persist`-middleware stores** — confirm `marketplaceFiltersStore`, `favoritesStore`, `recentlyViewedStore`, `addressBookStore`, and `notificationStore` all correctly rehydrate from `AsyncStorage`/`SecureStore` on cold start. _(kind: mobile-app, test)_
-- [ ] **Add cross-store reset on logout** — confirm every store above is cleared/reset when `authStore.ts` logs a user out, so a subsequent login on the same device can't leak the previous user's cached state. _(kind: mobile-app, bug)_
 
 ## Testing (E2E, Integration & Coverage)
 
@@ -134,7 +126,6 @@ When a title from this file is used to create a real GitHub issue, remove its li
 - [ ] **Add Detox E2E test for the mint flow** — no E2E coverage for `MintNFTScreen.tsx` end-to-end. _(kind: mobile-app, test)_
 - [ ] **Add Detox E2E test for the auction bid flow** — no E2E coverage for `AuctionDetailScreen.tsx` bidding, once it's wired into navigation. _(kind: mobile-app, test)_
 - [ ] **Add Detox E2E test for the send-funds flow** — no E2E coverage for `SendScreen.tsx` against a testnet fixture account. _(kind: mobile-app, test)_
-- [ ] **Add CI job running `e2e/onboarding.e2e.ts` and future Detox specs on PRs** — confirm `eas.json`/CI actually executes the existing E2E test today, or if it's currently dead weight. _(kind: mobile-app, test, docker)_
 - [ ] **Add snapshot tests for skeleton components** — `src/components/skeletons/` has multiple shape/shimmer components with no snapshot coverage. _(kind: mobile-app, test)_
 - [ ] **Add component tests for `ErrorBoundary.tsx`/`ScreenErrorBoundary`** — confirm the error-boundary wrapper used throughout `MainNavigator.tsx` actually catches and renders `ErrorFallback.tsx` correctly. _(kind: mobile-app, test)_
 - [ ] **Add integration test for `DeepLinkHandler.tsx` against `src/navigation/linking.config.ts`** — confirm deep links for NFT/collection/creator routes resolve to the correct screen with correct params. _(kind: mobile-app, test)_

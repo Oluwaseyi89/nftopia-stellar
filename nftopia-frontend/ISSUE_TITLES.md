@@ -4,10 +4,9 @@ Minimal issue titles + one-line descriptions, grouped by concern, generated from
 
 Note: the Starknet-to-Stellar migration is already effectively complete (only one stale type reference remains) — this corrects an outdated claim in the repo root's `NEW_ISSUES.md`.
 
-Total entries: 118 (25 entries used to create GitHub issues #535-#542, #576-#580, and #653-#664 have been removed to avoid duplication; 7 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed)
+Total entries: 109 (25 entries used to create GitHub issues #535-#542, #576-#580, and #653-#664 have been removed to avoid duplication; 7 further entries used to draft issues in ~/Documents/Local_NFTopiaStellar_Issue.txt (2026-11-18) have been removed; 9 further entries used to create GitHub issues #824-#832 (2026-12-13) have been removed)
 
-## Legacy Starknet Cleanup (2)
-- [ ] **Remove stale Starknet type references from `lib/stores/types.ts`** — Migration to `@stellar/stellar-sdk`/Freighter is otherwise complete; one leftover Starknet-named type/comment remains. (frontend, Typescript)
+## Legacy Starknet Cleanup (1)
 - [ ] **Audit wallet store naming for Starknet-era leftovers** — Confirm no other store/util still names things after the old Starknet integration post-migration. (frontend, Typescript)
 
 ## AI Assistant Chat (7)
@@ -76,15 +75,12 @@ Total entries: 118 (25 entries used to create GitHub issues #535-#542, #576-#580
 - [ ] **Add reduced-motion support for `framer-motion`/`gsap` animations** — Confirm animations respect `prefers-reduced-motion`. (frontend)
 - [ ] **Add focus trap audit for all modal/dialog components in `components/ui`** — Confirm every dialog traps and restores focus correctly. (frontend)
 
-## Performance (5)
-- [ ] **Audit and optimize `framer-motion`/`gsap`/`lottie-react` combined bundle footprint** — Three animation libraries are installed; confirm no redundant overlap inflating bundle size. (frontend)
-- [ ] **Add image optimization audit for marketplace grids (Next.js `Image` usage consistency)** — Confirm every NFT thumbnail uses `next/image` with correct sizing, not raw `<img>`. (frontend)
+## Performance (3)
 - [ ] **Add Core Web Vitals monitoring dashboard** — Confirm LCP/CLS/INP are tracked in production via PostHog or a dedicated RUM tool. (frontend, telemetry)
 - [ ] **Add server-side data prefetching audit for marketplace and collection pages** — Confirm all server components fetch data server-side rather than waterfalling client fetches. (frontend, Next.js)
 
-## SEO & Metadata (4)
+## SEO & Metadata (3)
 - [ ] **Add structured data (JSON-LD) for collection pages** — Confirm `app/[locale]/collection/[id]/page.tsx` includes JSON-LD like the NFT detail page does. (frontend)
-- [ ] **Add sitemap generation covering dynamic marketplace/collection/auction routes** — Confirm `sitemap.xml` includes dynamic routes, not just static pages. (frontend)
 - [ ] **Add Open Graph image generation per NFT for social sharing previews** — Confirm dynamic OG images exist for NFT detail pages shared externally. (frontend)
 - [ ] **Add canonical URL handling across locale variants** — Confirm `next-intl` locale routes set correct canonical tags to avoid duplicate-content SEO issues. (frontend)
 
@@ -113,14 +109,10 @@ Total entries: 118 (25 entries used to create GitHub issues #535-#542, #576-#580
 - [ ] **Add skip-to-content link and landmark role audit** — Confirm accessible page structure for keyboard/screen-reader users to bypass repetitive nav. (frontend)
 - [ ] **Audit focus-visible styling consistency across interactive elements** — Confirm focus rings are consistent and visible app-wide, not just on form inputs. (frontend)
 
-## Security & Compliance (8)
-- [ ] **Audit and document Content-Security-Policy headers** — Confirm CSP is configured to mitigate XSS given user-generated bios/descriptions. (frontend, documentation)
+## Security & Compliance (4)
 - [ ] **Add sanitization audit for user-generated bio/description fields** — Confirm rich text or markdown rendering of user content is XSS-safe. (frontend)
 - [ ] **Add cookie consent banner distinct from the telemetry consent gating** — Confirm a visible cookie banner exists for regulatory compliance, not just internal consent flags. (frontend)
 - [ ] **Add terms-of-service version acknowledgment tracking** — Confirm users are prompted to re-accept updated terms, with a version record. (frontend)
-- [ ] **Add session-storage security audit for sensitive wallet data** — Confirm no sensitive keys/tokens are persisted in `localStorage` unencrypted. (frontend)
-- [ ] **Add dependency vulnerability scanning to frontend CI** — No confirmed automated audit of npm dependencies for known CVEs. (frontend, docker)
-- [ ] **Add rate-limit-aware retry/backoff for API calls hitting 429s** — Confirm `lib/api` gracefully handles backend rate limiting rather than erroring immediately. (frontend)
 - [ ] **Add CSRF/cookie security review for auth flows using cookies** — Confirm SameSite/Secure flags and CSRF protections are verified for production. (frontend)
 
 ## Price Intelligence & Alerts (8)
@@ -158,8 +150,7 @@ Total entries: 118 (25 entries used to create GitHub issues #535-#542, #576-#580
 - [ ] **Audit `robots.txt` and manifest/favicon completeness** — Confirm PWA manifest and crawler directives are correctly configured for production. (frontend)
 - [ ] **Add graceful fallback when `firebase` services are unreachable** — Confirm Firebase-dependent features degrade without breaking the page. (frontend)
 
-## Developer Experience & Tooling (8)
-- [ ] **Evaluate and plan Next.js 13 → latest major upgrade** — Confirm whether staying on `next@^13.5.1` blocks needed features/security patches. (frontend, documentation)
+## Developer Experience & Tooling (7)
 - [ ] **Evaluate React 18 → 19 upgrade path given `nftopia-admin` already uses React 19** — Confirm cross-app dependency alignment plan. (frontend, documentation)
 - [ ] **Modernize ESLint config to flat config format matching `eslint.config.mjs`** — Confirm `eslintrc.json` legacy config isn't duplicating/conflicting with the flat config. (frontend)
 - [ ] **Add Storybook or Ladle visual testing pipeline to CI** — Once a component catalog exists, wire visual regression checks into CI. (frontend, docker, test)
